@@ -6,6 +6,8 @@ TagManager:
   tags:
   - TakeoffArea
   - LandingArea
+  - Terrain
+  - Missile
   layers:
   - Default
   - TransparentFX
