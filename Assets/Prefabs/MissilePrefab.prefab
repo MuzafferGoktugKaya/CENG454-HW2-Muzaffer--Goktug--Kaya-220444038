@@ -156,5 +156,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissileHoming
   target: {fileID: 0}
-  speed: 12
-  rotationSpeed: 15
+  speed: 8
+  rotationSpeed: 10
