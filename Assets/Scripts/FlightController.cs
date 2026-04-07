@@ -2,49 +2,69 @@ using UnityEngine;
 
 public class FlightController : MonoBehaviour
 {
-    [SerializeField] private float pitchSpeed  = 45f;  // degrees/second 
-    [SerializeField] private float yawSpeed    = 45f;  // degrees/second 
-    [SerializeField] private float rollSpeed   = 45f;  // degrees/second 
-    [SerializeField] private float thrustSpeed = 5f;   // units/second
+    [SerializeField] private float pitchSpeed = 45f;
+    [SerializeField] private float yawSpeed = 45f;
+    [SerializeField] private float rollSpeed = 45f;
+    [SerializeField] private float thrustSpeed = 35f;
+    [SerializeField] private float gravityStrength = 9.81f;
 
-    // TODO (Task 3-A)
-
+    [SerializeField] private LandingGearController gearController;
     private Rigidbody rb;
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
-        // TODO (Task 3-B)
-        rb = GetComponent<Rigidbody>(); 
+        rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
+        
+        // interpolate ile shaking effecti gitmesi sağlar 
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+        if (gearController == null) gearController = GetComponent<LandingGearController>();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        HandleRotation(); 
-        HandleThrust(); 
+        if (gearController != null && !gearController.isGearDeployed)
+        {
+            HandleRotation();
+            HandleThrust();
+        }
     }
 
-    private void HandleRotation() 
-{
-    float pitchInput = Input.GetAxis("Vertical");
-    transform.Rotate(Vector3.right * pitchInput * pitchSpeed * Time.deltaTime);
-
-    float yawInput = Input.GetAxis("Horizontal");
-    transform.Rotate(Vector3.up * yawInput * yawSpeed * Time.deltaTime);
-
-    float rollInput = 0f;
-    if (Input.GetKey(KeyCode.Q)) rollInput = 1f;
-    else if (Input.GetKey(KeyCode.E)) rollInput = -1f;
-    transform.Rotate(Vector3.forward * rollInput * rollSpeed * Time.deltaTime);
-}
-private void HandleThrust() 
-{
-    if (Input.GetKey(KeyCode.Space)) 
+    void FixedUpdate()
     {
-        transform.Translate(Vector3.forward * thrustSpeed * Time.deltaTime);
+        bool isThrusting = Input.GetKey(KeyCode.Space);
+        bool gearsOpen = gearController != null && gearController.isGearDeployed;
+
+        if (!isThrusting || gearsOpen)
+        {
+            rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, Vector3.down * gravityStrength, Time.fixedDeltaTime);
+        }
+        else
+        {
+            rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, Vector3.zero, Time.fixedDeltaTime);
+        }
+    }
+
+    private void HandleRotation()
+    {
+        float pitchInput = Input.GetAxis("Vertical");
+        transform.Rotate(Vector3.right * pitchInput * pitchSpeed * Time.deltaTime);
+
+        float yawInput = Input.GetAxis("Horizontal");
+        transform.Rotate(Vector3.up * yawInput * yawSpeed * Time.deltaTime);
+
+        float rollInput = 0f;
+        if (Input.GetKey(KeyCode.Q)) rollInput = 1f;
+        else if (Input.GetKey(KeyCode.E)) rollInput = -1f;
+        transform.Rotate(Vector3.forward * rollInput * rollSpeed * Time.deltaTime);
+    }
+
+    private void HandleThrust()
+    {
+        if (Input.GetKey(KeyCode.Space))
+        {
+            transform.position += transform.forward * thrustSpeed * Time.deltaTime;
+        }
     }
 }
-}
-//test
