@@ -9,7 +9,6 @@ public class LandingGearController : MonoBehaviour
 
     void Update()
     {
-        // G tuşu kontrolü
         if (Input.GetKeyDown(KeyCode.G))
         {
             isGearDeployed = !isGearDeployed;
